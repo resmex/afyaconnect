@@ -1,0 +1,36 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('doctor_schedules', function (Blueprint $table) {
+            $table->id();
+
+            $table->foreignId('doctor_id')
+                  ->constrained('doctors')
+                  ->cascadeOnDelete();
+
+            // Use day_of_week for a recurring weekly slot (e.g. every Monday 09:00-12:00)
+            $table->enum('day_of_week', ['mon','tue','wed','thu','fri','sat','sun'])->nullable();
+
+            // OR use specific_date for a one-off slot / override (e.g. extra hours on 12 May)
+            $table->date('specific_date')->nullable();
+
+            $table->time('start_time');
+            $table->time('end_time');
+            $table->boolean('is_available')->default(true);
+
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('doctor_schedules');
+    }
+};
