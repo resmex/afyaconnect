@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Patient;
 
 use App\Http\Controllers\Controller;
+use App\Models\Wallet;
 use Illuminate\Http\Request;
 
 class WalletController extends Controller
@@ -12,11 +13,12 @@ class WalletController extends Controller
     {
         $user = $request->user();
 
-        // TODO: replace with real values once you build a `payments` table query, e.g.
-        // $balance = $user->payments()->where('status','completed')->sum('amount');
+        $wallet = Wallet::firstOrCreate(['user_id' => $user->id], ['balance' => 0, 'currency' => 'TZS']);
+        $transactions = $wallet->transactions()->latest()->limit(20)->get();
 
         return view('patient.wallet', [
-            'balance'            => 23500,
+            'balance'            => (float) $wallet->balance,
+            'transactions'       => $transactions,
             'phone'              => $user->phone ?? '+255 712 345 678',
             'spentThisMonth'     => 16500,
             'savedWithInsurance' => 38000,

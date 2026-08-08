@@ -2,7 +2,6 @@
 @section('title', 'Patient Location — AfyaConnect')
 
 @section('extra-styles')
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
     #nurse-map { width: 100%; height: 420px; border-radius: 12px; background: #f3f4f6; }
 </style>
@@ -44,7 +43,7 @@
 
 @section('scripts')
 @if ($job && $job->latitude && $job->longitude)
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+@include('partials.google-maps')
 <script src="{{ asset('js/afya-directions.js') }}"></script>
 <script>
     const jobLat = {{ (float) $job->latitude }};
@@ -52,9 +51,6 @@
     let   nLat   = null, nLng = null;
 
     const map = L.map('nurse-map').setView([jobLat, jobLng], 15);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors',
-    }).addTo(map);
 
     L.marker([jobLat, jobLng]).addTo(map)
         .bindPopup('<b>Patient location</b><br>{{ addslashes($job->address ?? '') }}')

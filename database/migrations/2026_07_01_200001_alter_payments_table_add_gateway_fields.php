@@ -18,7 +18,9 @@ return new class extends Migration
         });
 
         // Extend status enum to include 'cancelled'
-        DB::statement("ALTER TABLE payments MODIFY COLUMN status ENUM('pending','paid','failed','cancelled','refunded') NOT NULL DEFAULT 'pending'");
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("ALTER TABLE payments MODIFY COLUMN status ENUM('pending','paid','failed','cancelled','refunded') NOT NULL DEFAULT 'pending'");
+        }
     }
 
     public function down(): void
@@ -26,6 +28,8 @@ return new class extends Migration
         Schema::table('payments', function (Blueprint $table) {
             $table->dropColumn(['currency', 'provider_reference', 'trx_id', 'payment_url', 'raw_response']);
         });
-        DB::statement("ALTER TABLE payments MODIFY COLUMN status ENUM('pending','paid','failed','refunded') NOT NULL DEFAULT 'pending'");
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("ALTER TABLE payments MODIFY COLUMN status ENUM('pending','paid','failed','refunded') NOT NULL DEFAULT 'pending'");
+        }
     }
 };

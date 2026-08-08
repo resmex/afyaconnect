@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Nurse;
 use App\Http\Controllers\Controller;
 use App\Models\HomeServiceRequest;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class JobController extends Controller
 {
@@ -14,13 +15,13 @@ class JobController extends Controller
 
         abort_unless($user->role === 'nurse', 403);
 
-        $availableJobs = HomeServiceRequest::with('patient')
+        $availableJobs = HomeServiceRequest::with(['patient', 'appointment.labBookings', 'appointment.prescriptions'])
             ->where('service_type', 'nurse')
             ->where('status', 'pending')
             ->latest()
             ->get();
 
-        $myJobs = HomeServiceRequest::with('patient')
+        $myJobs = HomeServiceRequest::with(['patient', 'appointment.labBookings', 'appointment.prescriptions'])
             ->where('provider_id', $user->id)
             ->latest()
             ->get();
@@ -38,10 +39,11 @@ class JobController extends Controller
 
         abort_unless($user->role === 'nurse', 403);
 
-        $job->update([
-            'provider_id' => $user->id,
-            'status' => 'accepted',
-        ]);
+        DB::transaction(function () use ($job, $user) {
+            $locked = HomeServiceRequest::lockForUpdate()->findOrFail($job->id);
+            abort_unless($locked->status === 'pending' && $locked->provider_id === null, 409, 'This job has already been assigned.');
+            $locked->update(['provider_id' => $user->id, 'status' => 'accepted']);
+        });
 
         return redirect()
             ->route('nurse.jobs')

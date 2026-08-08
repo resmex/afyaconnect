@@ -1,26 +1,12 @@
 ﻿@extends('layouts.lab')
-@section('title', 'Test ' . ($test['id'] ?? '') . ' — AfyaConnect')
+@section('title', 'Test ' . $booking->id . ' — AfyaConnect')
 
 @section('content')
 
-@php
-    // Demo data — replace with LabTest::where('id', $id)->firstOrFail()
-    $test = $test ?? [
-        'id'      => 'T-501',
-        'patient' => 'Asha Mwakyusa',
-        'type'    => 'Full blood count',
-        'doctor'  => 'Dr. Amina Kileo',
-        'sample_collected' => '12 May · 08:30',
-        'status'  => 'Pending',
-        'notes'   => 'Fasting since 22:00. Patient is on Amlodipine.',
-        'has_result' => false,
-    ];
-@endphp
-
 <div class="page-header">
     <div>
-        <h1>Test {{ $test['id'] }}</h1>
-        <p>Patient: {{ $test['patient'] }} · {{ $test['type'] }}</p>
+        <h1>Test #{{ $booking->id }}</h1>
+        <p>Patient: {{ $booking->patient?->name }} · {{ $booking->test_name }}</p>
     </div>
     <button class="btn-primary" onclick="document.getElementById('upload-modal').classList.add('open')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;">
@@ -35,24 +21,25 @@
     <div class="card">
         <div class="list-row">
             <span style="color:#6b7280;">Requested by</span>
-            <span style="font-weight:700;">{{ $test['doctor'] }}</span>
+            <span style="font-weight:700;">{{ $booking->orderedByDoctor?->user?->name ?? 'Patient' }}</span>
         </div>
         <div class="list-row">
             <span style="color:#6b7280;">Sample collected</span>
-            <span style="font-weight:700;">{{ $test['sample_collected'] }}</span>
+            <span style="font-weight:700;">{{ $booking->scheduled_at?->format('d M Y H:i') ?? 'Not scheduled' }}</span>
         </div>
         <div class="list-row">
             <span style="color:#6b7280;">Status</span>
-            <span class="badge badge-amber">{{ $test['status'] }}</span>
+            <span class="badge badge-amber">{{ ucfirst($booking->status) }}</span>
         </div>
 
         <div style="margin-top:16px; padding-top:16px; border-top:1px solid #e5e7eb; font-size:13.5px; color:#6b7280;">
-            Notes: {{ $test['notes'] }}
+            <b>Doctor/patient notes:</b> {{ $booking->notes ?: 'None' }}
+            @if($booking->appointment)<br><b>Clinical summary:</b> {{ $booking->appointment->clinical_summary ?: 'Not recorded' }}<br><b>Diagnosis:</b> {{ $booking->appointment->diagnosis ?: 'Not recorded' }}@endif
         </div>
     </div>
 
     <div class="card" style="min-height:220px;">
-        @if (!$test['has_result'])
+        @if (!$booking->result_file_path)
             <div class="empty-state">
                 <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/>
@@ -60,7 +47,7 @@
                 <p>No results uploaded yet.</p>
             </div>
         @else
-            <div style="font-size:14px; color:#374151;">Result file attached.</div>
+            <div style="font-size:14px; color:#374151;"><p>{{ $booking->result_summary }}</p><a class="btn-outline" href="{{ route('clinical.lab-results.download', $booking) }}">Download uploaded result</a></div>
         @endif
     </div>
 
@@ -79,7 +66,7 @@
             </button>
         </div>
 
-        <form method="POST" action="{{ route('lab.tests.upload', $test['id']) }}" enctype="multipart/form-data">
+        <form method="POST" action="{{ route('lab.tests.upload', $booking->id) }}" enctype="multipart/form-data">
             @csrf
 
             <div class="modal-body">
@@ -95,13 +82,13 @@
                     onchange="document.getElementById('dropzone-label').textContent = this.files[0]?.name || 'Drop PDF here, or click to select'">
                 @error('result_file') <div class="error-msg" style="color:#dc2626; font-size:12px; margin-bottom:10px;">{{ $message }}</div> @enderror
 
-                <label for="notes">Doctor's notes</label>
-                <textarea id="notes" name="notes" placeholder="Doctor's notes...">{{ old('notes') }}</textarea>
+                <label for="result_summary">Result summary</label>
+                <textarea id="result_summary" name="result_summary" required placeholder="Key findings and interpretation...">{{ old('result_summary', $booking->result_summary) }}</textarea>
 
             </div>
 
             <div class="modal-footer">
-                <button type="submit" class="btn-primary">Send to patient</button>
+                <button type="submit" class="btn-primary">Share with patient and doctor</button>
             </div>
         </form>
 

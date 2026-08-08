@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
+    @include('partials.global-preferences')
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -48,8 +49,8 @@
         .main-area { margin-left: 280px; flex: 1; min-width: 0; display: flex; flex-direction: column; }
         .topbar { background: #fff; border-bottom: 1px solid var(--border); padding: 16px 32px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 20; }
         .topbar-right { display: flex; align-items: center; gap: 14px; margin-left: auto; }
-        .lang-toggle { display: flex; gap: 4px; }
-        .lang-toggle button, .lang-toggle a { padding: 5px 13px; border-radius: 8px; border: 1.5px solid transparent; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; transition: background .15s; }
+        .lang-toggle { display: inline-flex; gap: 2px; padding: 3px; background: #fff; border: 1px solid #e5e7eb; border-radius: 999px; box-shadow: 0 1px 3px rgba(15,23,42,.08); }
+        .lang-toggle button, .lang-toggle a { min-width: 35px; padding: 5px 9px; border-radius: 999px; border: 1.5px solid transparent; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; transition: background .15s; }
         .lang-toggle .on { background: #f0fdf4; color: #16a34a; border-color: #bbf7d0; }
         .lang-toggle .off { background: transparent; color: #9ca3af; }
         .lang-toggle .off:hover { background: #f3f4f6; color: #374151; }
@@ -95,21 +96,14 @@
 <div class="app-shell">
     @include('partials.hospital-sidebar')
     <div class="main-area">
-        <div class="topbar">
-            <div></div>
-            <div class="topbar-right">
-                <div class="lang-toggle">
-                    <a href="{{ route('language.switch', 'en') }}" class="{{ app()->getLocale() === 'en' ? 'on' : 'off' }}">EN</a>
-                    <a href="{{ route('language.switch', 'sw') }}" class="{{ app()->getLocale() === 'sw' ? 'on' : 'off' }}">SW</a>
-                </div>
-            </div>
-        </div>
+        @include('partials.patient-topbar')
         <div class="page-content">
             @yield('content')
         </div>
     </div>
 </div>
 
+@include('partials.sidebar-toggle')
 @yield('scripts')
 
 </body>

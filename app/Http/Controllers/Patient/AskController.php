@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Patient;
 
 use App\Http\Controllers\Controller;
+use App\Models\AnonymousQuestion;
 use Illuminate\Http\Request;
 
 class AskController extends Controller
@@ -10,27 +11,40 @@ class AskController extends Controller
     // Shows the Anonymous Health Q&A page
     public function index(Request $request)
     {
-        // TODO: replace with Question::with('answer')->latest()->get()
-        // once you build `questions` and `answers` tables.
-        return view('patient.ask');
+        $questions = AnonymousQuestion::where('patient_id', $request->user()->id)
+            ->latest()
+            ->get()
+            ->map(fn (AnonymousQuestion $question) => [
+                'tag' => $question->category,
+                'question' => $question->question,
+                'status' => $question->status,
+                'answerer' => $question->status === 'answered' ? 'Verified AfyaConnect provider' : null,
+                'answer' => $question->status === 'answered'
+                    ? 'This question has been reviewed. Contact a provider if symptoms continue or become urgent.'
+                    : null,
+            ]);
+
+        return view('patient.ask', compact('questions'));
     }
 
     // Handles the "Ask" form submit
     public function store(Request $request)
     {
         $request->validate([
+            'category' => 'required|string|max:100',
             'question' => 'required|string|min:5|max:500',
         ], [
             'question.required' => 'Please type your question.',
             'question.min'      => 'Your question is too short.',
         ]);
 
-        // TODO: save the question, e.g.
-        // Question::create([
-        //     'patient_id' => $request->boolean('anonymous') ? null : $request->user()->id,
-        //     'body'       => $request->question,
-        //     'anonymous'  => $request->boolean('anonymous'),
-        // ]);
+        AnonymousQuestion::create([
+            'patient_id' => $request->user()->id,
+            'category' => str_replace('_', ' ', $request->string('category')->toString()),
+            'question' => $request->string('question')->toString(),
+            'is_anonymous' => $request->boolean('anonymous'),
+            'status' => 'open',
+        ]);
 
         return redirect()
             ->route('patient.ask')

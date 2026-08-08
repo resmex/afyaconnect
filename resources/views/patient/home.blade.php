@@ -1,19 +1,27 @@
 @extends('layouts.patient')
 @section('title', 'Dashboard — AfyaConnect')
 
+@section('extra-styles')
+<style>
+.hero-banner{background:#257a5a!important;border-color:#257a5a!important}.hero-cta{background:#fff!important;border-color:#fff!important;color:#1f684d!important}.hero-cta:hover{background:#ecf7f1!important;border-color:#ecf7f1!important}.quick-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important;margin:0!important}.quick-card{min-height:76px!important;border:1px solid var(--border)!important;border-radius:12px!important;padding:14px!important;display:flex!important;flex-direction:row!important;align-items:center!important;gap:11px!important}.quick-card:hover{background:var(--green-soft)!important;border-color:#b8ddcc!important;box-shadow:none!important}.quick-card .icon-circle{width:36px;height:36px;margin:0!important;border-radius:9px;flex:0 0 36px}.dashboard-services{margin-bottom:20px}.dashboard-services .card-head{margin-bottom:12px}.dashboard-lower{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}.dashboard-lower>.card{width:100%}.stat-links{display:grid;grid-template-columns:1fr}.stat-link{display:flex;align-items:center;justify-content:space-between;padding:12px 4px;border-bottom:1px solid var(--border)}.stat-link:last-child{border-bottom:0}.stat-link:hover,.list-row-link:hover{background:var(--green-soft)}.stat-number{font-size:19px;font-weight:700;color:var(--green)}.list-row-link{color:inherit;text-decoration:none;border-radius:8px;padding-left:6px;padding-right:6px}@media(max-width:700px){.quick-grid{grid-template-columns:1fr!important}.hero-banner{align-items:flex-start;gap:18px;flex-direction:column}}
+</style>
+@endsection
+
 @section('content')
 
 <x-alerts />
 
 <div class="hero-banner">
     <div>
-        <div class="eyebrow">KARIBU SANA</div>
-        <h2>Hello, {{ $user->first_name }}</h2>
-        <p>Find care, book a visit, or request help from home.</p>
+        <div class="eyebrow">{{ strtoupper(__('messages.welcome')) }}</div>
+        <h2>{{ __('messages.hello', ['name' => $user->first_name]) }}</h2>
+        <p>{{ __('messages.welcome_message') }}</p>
     </div>
     <a href="{{ route('patient.nearby') }}" class="hero-cta">{{ __('messages.nearby_facilities') }}</a>
 </div>
 
+<div class="card dashboard-services">
+<div class="card-head"><h3>{{ __('messages.care_services') }}</h3></div>
 <div class="quick-grid">
     <a href="{{ route('patient.nearby') }}" class="quick-card">
         <div class="icon-circle c-green">
@@ -64,69 +72,57 @@
         <div class="qc-title">{{ __('messages.my_addresses') }}</div>
     </a>
 </div>
+</div>
 
-<div class="split-layout">
+<div class="dashboard-lower">
 
     <div class="card">
         <div class="card-head">
-            <h3>Upcoming appointments</h3>
-            <a href="{{ route('patient.appointments') }}" class="card-link">View all</a>
+            <h3>{{ __('messages.upcoming_appointments') }}</h3>
+            <a href="{{ route('patient.appointments') }}" class="card-link">{{ __('messages.view_all') }}</a>
         </div>
 
         @forelse ($upcomingAppointments as $appt)
-            <div class="list-row">
+            <a href="{{ route('patient.appointments') }}" class="list-row list-row-link">
                 <div>
                     <div class="list-row-title">{{ $appt->facility?->name ?? 'Appointment' }}</div>
                     <div class="list-row-sub">{{ $appt->service?->name ?? '' }}</div>
-                    <div class="list-row-sub">{{ $appt->scheduled_at?->format('D, d M Y — H:i') }}</div>
+                    <div class="list-row-sub">{{ $appt->scheduled_at?->locale(app()->getLocale())->translatedFormat('D, d M Y — H:i') }}</div>
                 </div>
                 <x-status-badge :status="$appt->status" />
-            </div>
+            </a>
         @empty
-            <x-empty-state message="No upcoming appointments." action="Book now" :action-url="route('patient.appointments')" />
+            <x-empty-state :message="__('messages.no_upcoming_appointments')" :action="__('messages.book_now')" :action-url="route('patient.appointments')" />
         @endforelse
     </div>
 
-    <div>
-        <div class="card" style="margin-bottom:16px;">
-            <div class="card-head">
-                <h3>My stats</h3>
-            </div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
-                <div style="text-align:center; padding:14px; background:#f9fafb; border-radius:10px;">
-                    <div style="font-size:22px; font-weight:700; color:#16a34a;">{{ $stats['appointments'] }}</div>
-                    <div style="font-size:12px; color:#6b7280; margin-top:2px;">Appointments</div>
-                </div>
-                <div style="text-align:center; padding:14px; background:#f9fafb; border-radius:10px;">
-                    <div style="font-size:22px; font-weight:700; color:#2563eb;">{{ $stats['service_requests'] }}</div>
-                    <div style="font-size:12px; color:#6b7280; margin-top:2px;">Service requests</div>
-                </div>
-                <div style="text-align:center; padding:14px; background:#f9fafb; border-radius:10px;">
-                    <div style="font-size:22px; font-weight:700; color:#d97706;">{{ $stats['lab_bookings'] }}</div>
-                    <div style="font-size:12px; color:#6b7280; margin-top:2px;">Lab bookings</div>
-                </div>
-            </div>
-        </div>
-
         <div class="card">
             <div class="card-head">
-                <h3>Recent service requests</h3>
-                <a href="{{ route('patient.service-requests.index') }}" class="card-link">View all</a>
+                <h3>{{ __('messages.my_stats') }}</h3>
+            </div>
+            <div class="stat-links">
+                <a class="stat-link" href="{{ route('patient.appointments') }}"><span>{{ __('messages.appointments') }}</span><span class="stat-number">{{ $stats['appointments'] }}</span></a>
+                <a class="stat-link" href="{{ route('patient.service-requests.index') }}"><span>{{ __('messages.service_requests') }}</span><span class="stat-number">{{ $stats['service_requests'] }}</span></a>
+                <a class="stat-link" href="{{ route('patient.lab-bookings.index') }}"><span>{{ __('messages.lab_bookings') }}</span><span class="stat-number">{{ $stats['lab_bookings'] }}</span></a>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-head">
+                <h3>{{ __('messages.recent_service_requests') }}</h3>
+                <a href="{{ route('patient.service-requests.index') }}" class="card-link">{{ __('messages.view_all') }}</a>
             </div>
             @forelse ($recentServiceRequests as $req)
-                <div class="list-row">
+                <a href="{{ route('patient.service-requests.index') }}" class="list-row list-row-link">
                     <div>
                         <div class="list-row-title" style="text-transform:capitalize;">{{ str_replace('_', ' ', $req->service_type) }}</div>
                         <div class="list-row-sub">{{ $req->created_at->diffForHumans() }}</div>
                     </div>
                     <x-status-badge :status="$req->status" />
-                </div>
+                </a>
             @empty
-                <p style="color:#6b7280; font-size:13.5px;">No service requests yet.</p>
+                <p style="color:#6b7280; font-size:13.5px;">{{ __('messages.no_service_requests') }}</p>
             @endforelse
         </div>
-    </div>
-
 </div>
 
 @endsection

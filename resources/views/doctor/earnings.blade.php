@@ -8,7 +8,12 @@
     <p>Income from completed consultations.</p>
 </div>
 
-<div class="stat-grid" style="grid-template-columns: repeat(3, 1fr);">
+<div class="stat-grid" style="grid-template-columns: repeat(4, 1fr);">
+
+    <div class="stat-card">
+        <div class="stat-head"><span class="stat-label">AfyaConnect wallet</span></div>
+        <div class="stat-value">TSh {{ number_format($walletBalance) }}</div>
+    </div>
 
     <div class="stat-card">
         <div class="stat-head">

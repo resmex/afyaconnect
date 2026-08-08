@@ -120,6 +120,6 @@ class User extends Authenticatable
 
     public function wallet()
     {
-        return $this->hasOne(Wallet::class, 'patient_id');
+        return $this->hasOne(Wallet::class);
     }
 }

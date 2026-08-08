@@ -16,6 +16,9 @@ class Appointment extends Model
         'scheduled_at',
         'status',
         'notes',
+        'clinical_summary',
+        'diagnosis',
+        'treatment_plan',
         'type',
         'consultation_fee',
         'payment_status',
@@ -60,4 +63,8 @@ class Appointment extends Model
         return $this->hasOne(Payment::class, 'payable_id')
             ->where('payable_type', 'appointment');
     }
+
+    public function labBookings() { return $this->hasMany(LabBooking::class); }
+    public function prescriptions() { return $this->hasMany(Prescription::class); }
+    public function nurseRequests() { return $this->hasMany(HomeServiceRequest::class); }
 }

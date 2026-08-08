@@ -11,6 +11,7 @@ class HomeServiceRequest extends Model
 
     protected $fillable = [
         'patient_id',
+        'appointment_id',
         'provider_id',
         'service_type',
         'task',
@@ -36,4 +37,6 @@ class HomeServiceRequest extends Model
     {
         return $this->belongsTo(User::class, 'provider_id');
     }
+
+    public function appointment() { return $this->belongsTo(Appointment::class); }
 }

@@ -275,7 +275,8 @@ class DatabaseSeeder extends Seeder
 
         $createdFacilities = [];
         foreach ($facilities as $data) {
-            $createdFacilities[] = Facility::firstOrCreate(['slug' => $data['slug']], $data);
+            $data['admin_user_id'] = $users['hospital_admin']->id;
+            $createdFacilities[] = Facility::updateOrCreate(['slug' => $data['slug']], $data);
         }
 
         // ── Labs ──────────────────────────────────────────────────────────────
@@ -442,5 +443,7 @@ class DatabaseSeeder extends Seeder
         foreach ($sampleRequests as $reqData) {
             MedicineRequest::firstOrCreate(['reference' => $reqData['reference']], $reqData);
         }
+
+        $this->call(DemoWorkflowSeeder::class);
     }
 }

@@ -2,7 +2,6 @@
 @section('title', $facility->name . ' — AfyaConnect')
 
 @section('extra-styles')
-<link rel="stylesheet" href="{{ asset('css/leaflet.css') }}">
 <style>
     #facility-map { width: 100%; height: 300px; border-radius: 0; background: #f3f4f6; position: relative; }
     .fac-hero { width:100%; height:200px; border-radius:16px; overflow:hidden; margin-bottom:24px; }
@@ -190,7 +189,7 @@
 
 @section('scripts')
 @if ($facility->latitude && $facility->longitude)
-<script src="{{ asset('js/leaflet.js') }}"></script>
+@include('partials.google-maps')
 <script>
 const fLat = {{ (float) $facility->latitude }};
 const fLng = {{ (float) $facility->longitude }};
@@ -198,11 +197,6 @@ let   uLat = null, uLng = null;
 
 // ── Map ───────────────────────────────────────────────────────────────────────
 const map = L.map('facility-map', { zoomControl: true }).setView([fLat, fLng], 15);
-
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors',
-    maxZoom: 19,
-}).addTo(map);
 
 const popupContent = '<b>{{ e(addslashes($facility->name)) }}</b>'
     + @if($facility->address) '<br><small>{{ e(addslashes($facility->address)) }}</small>' @else '' @endif;

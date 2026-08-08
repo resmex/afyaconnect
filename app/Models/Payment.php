@@ -7,14 +7,15 @@ use Illuminate\Database\Eloquent\Model;
 class Payment extends Model
 {
     protected $fillable = [
-        'user_id', 'payable_type', 'payable_id',
+        'user_id', 'recipient_user_id', 'payable_type', 'payable_id',
         'amount', 'currency', 'method', 'status',
         'reference', 'provider_reference', 'trx_id',
-        'payment_url', 'raw_response', 'paid_at',
+        'payment_url', 'raw_response', 'paid_at', 'wallet_credited_at',
     ];
 
     protected $casts = [
         'paid_at'      => 'datetime',
+        'wallet_credited_at' => 'datetime',
         'amount'       => 'decimal:2',
         'raw_response' => 'array',
     ];

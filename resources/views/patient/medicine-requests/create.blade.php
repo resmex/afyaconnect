@@ -2,7 +2,6 @@
 @section('title', 'Order Medicine — AfyaConnect')
 
 @section('extra-styles')
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
     input[type="range"] {
         -webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:4px;
@@ -191,15 +190,11 @@
 @endsection
 
 @section('scripts')
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+@include('partials.google-maps')
 <script src="{{ asset('js/afya-directions.js') }}"></script>
 <script>
 // ── Map ───────────────────────────────────────────────────────────────────────
 const pharmMap = L.map('phm-map').setView([-6.7924, 39.2083], 12);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>',
-    maxZoom: 19,
-}).addTo(pharmMap);
 window.addEventListener('load', () => setTimeout(() => pharmMap.invalidateSize(), 300));
 
 const phmMarkers = [];
@@ -236,17 +231,12 @@ function loadPharmacies(withOsm) {
 async function loadPharmaciesOverpass() {
     if (userLat === null || userLng === null) return [];
     const radiusM = Math.round(parseFloat(document.getElementById('phm-radius').value) * 1000);
-    const query   = `[out:json][timeout:12];\n(\n  node["amenity"="pharmacy"](around:${radiusM},${userLat},${userLng});\n  node["healthcare"="pharmacy"](around:${radiusM},${userLat},${userLng});\n);\nout body;`;
-    const url     = 'https://overpass-api.de/api/interpreter?data=' + encodeURIComponent(query);
     try {
-        const resp = await fetch(url); const data = await resp.json();
-        return (data.elements || []).filter(e => e.tags?.name).map(e => ({
-            id: 'osm-' + e.id, db_id: null, name: e.tags.name,
-            type: 'pharmacy', address: buildOsmAddress(e.tags),
-            phone: e.tags.phone || null,
-            latitude: e.lat, longitude: e.lon,
-            distance_km: Math.round(haversine(userLat,userLng,e.lat,e.lon)*10)/10,
-            source: 'overpass', medicines: [],
+        const places=await AfyaGoogleMaps.placeSearch(pharmMap,{location:{lat:userLat,lng:userLng},radius:radiusM,type:'pharmacy'});
+        return places.map(p => ({
+            id:'google-'+p.place_id,db_id:null,name:p.name,type:'pharmacy',address:p.vicinity||null,phone:null,
+            latitude:p.geometry.location.lat(),longitude:p.geometry.location.lng(),
+            distance_km:Math.round(haversine(userLat,userLng,p.geometry.location.lat(),p.geometry.location.lng())*10)/10,source:'google',medicines:[],
         }));
     } catch { return []; }
 }

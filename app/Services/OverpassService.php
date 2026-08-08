@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Exceptions\ExternalServiceException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -69,15 +70,18 @@ class OverpassService
                 ->post(self::ENDPOINT, ['data' => $query]);
 
             if (! $response->successful()) {
-                Log::warning('OverpassService: non-2xx response', [
-                    'context' => $context,
-                    'status'  => $response->status(),
-                ]);
-                return [];
+                throw new ExternalServiceException(
+                    "Overpass API returned HTTP {$response->status()} for {$context}"
+                );
             }
 
             return $this->parseElements($response->json('elements', []));
+        } catch (ExternalServiceException $e) {
+            // Expected failure mode (API down / rate-limited): degrade quietly.
+            Log::warning('OverpassService: ' . $e->getMessage(), ['context' => $context]);
+            return [];
         } catch (\Exception $e) {
+            // Unexpected failure (network, malformed JSON, ...): log with detail.
             Log::error('OverpassService: request failed', [
                 'context' => $context,
                 'error'   => $e->getMessage(),

@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
+    @include('partials.global-preferences')
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', config('app.name', 'AfyaConnect'))</title>
+    <script>document.documentElement.dataset.theme=localStorage.getItem('afya-theme')||'light';</script>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
 
     <style>
@@ -72,7 +74,7 @@
 
         .sidebar-logo .logo-icon {
             width: 34px; height: 34px;
-            background: linear-gradient(155deg, #19a05a, #0d6b3e);
+            background: var(--green);
             border-radius: 9px;
             display: flex;
             align-items: center;
@@ -271,21 +273,22 @@
 
         /* Hero banner (home page) */
         .hero-banner {
-            background: linear-gradient(135deg, #18a258 0%, #0d6b6b 55%, #0a4a6e 100%);
-            border-radius: 18px;
-            padding: 32px 36px;
+            background: var(--green);
+            border: 1px solid var(--green);
+            border-radius: 16px;
+            padding: 26px 28px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             margin-bottom: 24px;
             color: #fff;
         }
-        .hero-banner .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; opacity: 0.85; margin-bottom: 6px; }
+        .hero-banner .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color:#dcfce7; margin-bottom: 6px; }
         .hero-banner h2 { font-size: 1.9rem; font-weight: 700; margin-bottom: 6px; }
-        .hero-banner p { font-size: 14.5px; opacity: 0.85; }
+        .hero-banner p { font-size: 14.5px; color:#f0fdf4; }
         .hero-cta {
-            background: rgba(255,255,255,0.18);
-            border: 1px solid rgba(255,255,255,0.3);
+            background: var(--green);
+            border: 1px solid var(--green);
             color: #fff;
             padding: 11px 20px;
             border-radius: 10px;
@@ -298,7 +301,7 @@
             gap: 6px;
             white-space: nowrap;
         }
-        .hero-cta:hover { background: rgba(255,255,255,0.27); }
+        .hero-cta:hover { background: var(--green-dark); }
 
         /* Generic card */
         .card {
@@ -371,7 +374,7 @@
         /* Map placeholder */
         .map-box {
             position: relative;
-            background: linear-gradient(135deg, #d8f3e6, #cfeaf0);
+            background: var(--green-soft);
             border-radius: 14px;
             height: 340px;
             overflow: hidden;
@@ -499,6 +502,27 @@
             .main-area { margin-left: 0; }
         }
 
+        html[data-theme="dark"] {
+            --bg:#0f172a; --text:#f8fafc; --muted:#94a3b8; --border:#334155;
+            --green-soft:#143322; --green-border:#28643d; --blue-soft:#172554; --amber-soft:#422006;
+        }
+        html[data-theme="dark"] body,
+        html[data-theme="dark"] .main-area { background:#0f172a; color:var(--text); }
+        html[data-theme="dark"] .sidebar,
+        html[data-theme="dark"] .topbar,
+        html[data-theme="dark"] .card,
+        html[data-theme="dark"] .quick-card,
+        html[data-theme="dark"] .hero-banner,
+        html[data-theme="dark"] #notification-panel { background:#111827!important; border-color:var(--border)!important; }
+        html[data-theme="dark"] .hero-banner { background:#257a5a!important; border-color:#257a5a!important; }
+        html[data-theme="dark"] input,
+        html[data-theme="dark"] select,
+        html[data-theme="dark"] textarea { background:#0f172a!important; color:#f8fafc!important; border-color:#475569!important; }
+        html[data-theme="dark"] .list-row,
+        html[data-theme="dark"] .nav-item:hover { border-color:#334155; background:#172033; }
+        html[data-theme="dark"] .list-row-title,
+        html[data-theme="dark"] .card-head h3 { color:#f8fafc; }
+
     </style>
     @yield('extra-styles')
     <link rel="stylesheet" href="{{ asset('css/afya-tables.css') }}">
@@ -521,6 +545,7 @@
 
 </div>
 
+@include('partials.sidebar-toggle')
 @yield('scripts')
 
 </body>

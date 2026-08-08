@@ -9,6 +9,8 @@ class MedicineRequest extends Model
     protected $fillable = [
         'reference',
         'patient_id',
+        'appointment_id',
+        'prescription_id',
         'pharmacy_id',
         'external_provider_name',
         'external_provider_type',
@@ -49,6 +51,9 @@ class MedicineRequest extends Model
     {
         return $this->belongsTo(Medicine::class, 'medicine_id');
     }
+
+    public function appointment() { return $this->belongsTo(Appointment::class); }
+    public function prescription() { return $this->belongsTo(Prescription::class); }
 
     public function payment()
     {

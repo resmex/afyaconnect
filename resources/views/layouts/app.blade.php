@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
+    @include('partials.global-preferences')
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -152,16 +153,26 @@
             display: flex;
             gap: 2px;
             z-index: 50;
+            padding: 3px;
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 999px;
+            box-shadow: 0 1px 3px rgba(15,23,42,.08);
         }
 
-        .lang-switch button {
-            padding: 5px 12px;
-            border-radius: 20px;
+        .lang-switch button, .lang-switch a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 35px;
+            padding: 5px 9px;
+            border-radius: 999px;
             border: none;
             font-family: inherit;
             font-size: 12.5px;
             font-weight: 600;
             cursor: pointer;
+            text-decoration: none;
             transition: background 0.15s;
         }
 
@@ -325,8 +336,8 @@
 
     {{-- ── Language switcher ── --}}
     <div class="lang-switch">
-        <button class="lang-active">EN</button>
-        <button class="lang-off">SW</button>
+        <a href="{{ route('language.switch', 'en') }}" class="{{ app()->getLocale() === 'en' ? 'lang-active' : 'lang-off' }}">EN</a>
+        <a href="{{ route('language.switch', 'sw') }}" class="{{ app()->getLocale() === 'sw' ? 'lang-active' : 'lang-off' }}">SW</a>
     </div>
 
     {{-- ── Right panel ── --}}

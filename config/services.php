@@ -42,6 +42,11 @@ return [
         'merchant_key' => env('BIASHARAPAY_MERCHANT_KEY'),
         'api_key'      => env('BIASHARAPAY_API_KEY'),
         'secret_key'   => env('BIASHARAPAY_SECRET_KEY'),
+        'sandbox_fallback' => env('BIASHARAPAY_SANDBOX_FALLBACK', env('APP_ENV', 'production') === 'local'),
+    ],
+
+    'google_maps' => [
+        'key' => env('GOOGLE_MAPS_API_KEY'),
     ],
 
 ];

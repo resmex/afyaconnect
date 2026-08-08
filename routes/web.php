@@ -19,6 +19,8 @@ use App\Http\Controllers\Patient\ServiceRequestController;
 use App\Http\Controllers\Patient\LabBookingController;
 use App\Http\Controllers\Patient\MedicineRequestController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\ClinicalRecordController;
 
 // Doctor
 use App\Http\Controllers\Doctor\DashboardController as DoctorDashboardController;
@@ -36,6 +38,7 @@ use App\Http\Controllers\Nurse\EarningsController as NurseEarningsController;
 // Therapist
 use App\Http\Controllers\Therapist\DashboardController as TherapistDashboardController;
 use App\Http\Controllers\Therapist\JobController as TherapistJobController;
+use App\Http\Controllers\Therapist\MapController as TherapistMapController;
 use App\Http\Controllers\Therapist\EarningsController as TherapistEarningsController;
 
 // Hospital Admin
@@ -61,10 +64,13 @@ Route::get('/', fn () => redirect()->route('login'));
 // ─── Payments (IPN = no auth, no CSRF) ───────────────────
 Route::post('/payments/ipn', [PaymentController::class, 'ipn'])->name('payments.ipn');
 Route::middleware('auth')->group(function () {
+    Route::get('/clinical/lab-results/{labBooking}', [ClinicalRecordController::class, 'labResult'])->name('clinical.lab-results.download');
     Route::get('/payments/result',            [PaymentController::class, 'result'])->name('payments.result');
     Route::get('/payments/{payment}',         [PaymentController::class, 'show'])->name('payments.show');
     Route::post('/payments/{payment}/pay',    [PaymentController::class, 'pay'])->name('payments.pay');
     Route::post('/payments/{payment}/verify', [PaymentController::class, 'verify'])->name('payments.verify');
+    Route::patch('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+    Route::patch('/notifications/{notification}/read', [NotificationController::class, 'read'])->name('notifications.read');
 });
 
 // ─── Language switch ─────────────────────────────────────
@@ -89,7 +95,7 @@ Route::middleware(['auth', 'role:patient'])->group(function () {
 
     Route::get('/patient/dashboard', [DashboardController::class, 'index'])->name('patient.dashboard');
 
-    // Nearby care (GPS + Haversine, no Google API)
+    // Nearby care (registered facilities + OpenStreetMap/Overpass)
     Route::get('/patient/nearby',                [NearbyController::class, 'index'])->name('patient.nearby');
     Route::get('/patient/nearby/search',         [NearbyController::class, 'search'])->name('patient.nearby.search');
     Route::get('/patient/nearby/labs',           [NearbyController::class, 'searchLabs'])->name('patient.nearby.labs');
@@ -135,6 +141,7 @@ Route::middleware(['auth', 'role:patient'])->group(function () {
     Route::get('/patient/wallet',       [WalletController::class, 'index'])->name('patient.wallet');
     Route::post('/patient/wallet/topup',[WalletController::class, 'topup'])->name('patient.wallet.topup');
     Route::get('/patient/records',      [RecordController::class, 'index'])->name('patient.records');
+    Route::post('/patient/prescriptions/{prescription}/send-to-pharmacy', [RecordController::class, 'sendPrescription'])->name('patient.prescriptions.send-to-pharmacy');
     Route::get('/patient/ask',          [AskController::class, 'index'])->name('patient.ask');
     Route::post('/patient/ask',         [AskController::class, 'store'])->name('patient.ask.store');
     Route::get('/patient/profile',      [PatientProfileController::class, 'edit'])->name('patient.profile');
@@ -149,6 +156,7 @@ Route::middleware(['auth', 'role:doctor'])->prefix('doctor')->group(function () 
     Route::patch('/appointments/{appointment}/accept', [DoctorAppointmentController::class, 'accept'])->name('doctor.appointments.accept');
     Route::patch('/appointments/{appointment}/reject', [DoctorAppointmentController::class, 'reject'])->name('doctor.appointments.reject');
     Route::post('/appointments/{appointment}/notes',   [DoctorAppointmentController::class, 'storeNotes'])->name('doctor.appointments.notes');
+    Route::post('/appointments/{appointment}/lab-orders', [DoctorAppointmentController::class, 'orderLab'])->name('doctor.appointments.lab-orders');
     Route::get('/consult/{appointment}',               [ConsultController::class, 'show'])->name('doctor.consult');
     Route::get('/prescriptions',                       [PrescriptionController::class, 'index'])->name('doctor.scripts');
     Route::post('/prescriptions',                      [PrescriptionController::class, 'store'])->name('doctor.scripts.store');
@@ -171,6 +179,7 @@ Route::middleware(['auth', 'role:therapist'])->prefix('therapist')->group(functi
     Route::get('/jobs',                               [TherapistJobController::class, 'index'])->name('therapist.jobs');
     Route::post('/jobs/{job}/accept',                 [TherapistJobController::class, 'accept'])->name('therapist.jobs.accept');
     Route::post('/jobs/{job}/complete',               [TherapistJobController::class, 'complete'])->name('therapist.jobs.complete');
+    Route::get('/map',                                [TherapistMapController::class, 'index'])->name('therapist.map');
     Route::get('/earnings',                           [TherapistEarningsController::class, 'index'])->name('therapist.earnings');
 });
 

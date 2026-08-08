@@ -60,6 +60,11 @@
                 <span style="color:#6b7280;">Medicine</span>
                 <span style="font-weight:700;">{{ $prescription->medicine_name }}</span>
             </div>
+            @if($prescription->prescription)
+                <div class="list-row"><span style="color:#6b7280;">Prescribed by</span><span>{{ $prescription->prescription->doctor?->user?->name ?? 'Doctor' }}</span></div>
+                <div class="list-row"><span style="color:#6b7280;">Dosage</span><span>{{ $prescription->prescription->dosage }} · {{ $prescription->prescription->duration }}</span></div>
+                <div class="list-row"><span style="color:#6b7280;">Instructions</span><span>{{ $prescription->prescription->instructions ?: 'None' }}</span></div>
+            @endif
             <div class="list-row">
                 <span style="color:#6b7280;">Quantity</span>
                 <span style="font-weight:700;">{{ $prescription->quantity }}</span>
@@ -79,6 +84,9 @@
                     <span style="color:#6b7280;">Notes</span>
                     <span>{{ $prescription->notes }}</span>
                 </div>
+            @endif
+            @if($prescription->appointment_id)
+                <div style="margin-top:16px;padding:12px;background:#f8fafc;border-radius:10px;"><b>Verified care case #{{ $prescription->appointment_id }}</b><p style="font-size:13px;color:#6b7280;">Only the signed medicine instructions are shared with the pharmacy.</p></div>
             @endif
             @if ($prescription->prescription_path)
                 <div class="list-row">

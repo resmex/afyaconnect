@@ -2,7 +2,6 @@
 @section('title', 'Map — AfyaConnect')
 
 @section('extra-styles')
-<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css">
 <style>
     #therapist-map { width: 100%; height: 520px; border-radius: 14px; border: 1px solid var(--border); background: #f3f4f6; }
 </style>
@@ -31,12 +30,9 @@
 @endsection
 
 @section('scripts')
-<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+@include('partials.google-maps')
 <script>
     const map = L.map('therapist-map').setView([-6.7924, 39.2083], 12);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-    }).addTo(map);
 
     window.addEventListener('load', function () {
         setTimeout(function () { map.invalidateSize(); }, 300);

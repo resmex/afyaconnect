@@ -61,6 +61,17 @@
             @error('service') <div class="error-msg" style="margin-bottom:16px;">{{ $message }}</div> @enderror
 
             <div class="form-group">
+                <label for="appointment_id">Link a doctor appointment (optional)</label>
+                <select id="appointment_id" name="appointment_id">
+                    <option value="">No linked appointment</option>
+                    @foreach($appointments as $appointment)
+                        <option value="{{ $appointment->id }}" @selected(old('appointment_id') == $appointment->id)>Appointment #{{ $appointment->id }} · {{ $appointment->scheduled_at?->format('d M Y') }}</option>
+                    @endforeach
+                </select>
+                <small style="color:#6b7280;">The assigned nurse can view the linked doctor summary, lab result summary and prescription.</small>
+            </div>
+
+            <div class="form-group">
                 <label for="address">Service address</label>
                 <input type="text" id="address" name="address"
                     placeholder="Where should the nurse come?"
@@ -90,12 +101,7 @@
         <div id="total-price" style="font-size:2rem; font-weight:700; margin-bottom:6px;">TSh 15,000</div>
         <div style="font-size:13.5px; color:#6b7280; margin-bottom:20px;">Estimated arrival: 25–35 min</div>
 
-        <div style="display:flex; align-items:center; gap:8px; border:1.5px solid #e5e7eb; border-radius:10px; padding:12px 14px; margin-bottom:14px; font-size:13.5px; font-weight:500;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px;">
-                <rect x="5" y="2" width="14" height="20" rx="2"/>
-            </svg>
-            Pay via M-Pesa
-        </div>
+        <div style="border:1.5px solid #d1fae5; background:#f0fdf4; border-radius:10px; padding:12px 14px; margin-bottom:14px; font-size:13.5px;">The system assigns the nearest registered nurse who has saved coordinates. If none is located, the request stays pending.</div>
 
         <button type="submit" form="nurse-form" class="btn-primary full">Request nurse</button>
     </div>

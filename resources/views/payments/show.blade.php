@@ -87,7 +87,7 @@
     margin-bottom: 6px;
 }
 .form-row label .hint { color: #9ca3af; font-weight: 400; }
-.form-row input[type=tel] {
+.form-row input[type=tel], .form-row input[type=text], .form-row input[type=password], .form-row select {
     width: 100%;
     border: 1.5px solid #d1d5db;
     border-radius: 8px;
@@ -96,7 +96,7 @@
     font-family: inherit;
     transition: border-color .15s;
 }
-.form-row input[type=tel]:focus {
+.form-row input[type=tel]:focus, .form-row input[type=text]:focus, .form-row input[type=password]:focus, .form-row select:focus {
     outline: none;
     border-color: #16a34a;
     box-shadow: 0 0 0 3px rgba(22,163,74,.1);
@@ -143,6 +143,16 @@
 .alert-info    { background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; }
 .alert-error   { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
 .alert-success { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+.method-select-hidden { position:absolute!important; width:1px!important; height:1px!important; opacity:0!important; pointer-events:none!important; }
+.method-picker { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.method-option { display:flex; align-items:center; gap:11px; width:100%; padding:11px 12px; border:1.5px solid #e5e7eb; border-radius:12px; background:#fff; color:#1f2937; cursor:pointer; text-align:left; font:600 13px inherit; transition:.15s; }
+.method-option:hover { border-color:#86efac; background:#f8fffa; transform:translateY(-1px); }
+.method-option.active { border-color:#16a34a; background:#f0fdf4; box-shadow:0 0 0 2px rgba(22,163,74,.1); }
+.method-icon { width:44px; height:34px; flex:0 0 44px; padding:4px; overflow:hidden; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; }
+.method-icon img { display:block; width:100%; height:100%; object-fit:contain; }
+.method-icon.airtel { background:#fee2e2; color:#dc2626; }.method-icon.mixx { background:#e0f2fe; color:#0369a1; }.method-icon.mpesa { background:#dcfce7; color:#15803d; }.method-icon.halo { background:#fef3c7; color:#b45309; }.method-icon.bank { background:#ede9fe; color:#6d28d9; }
+.method-arrow { margin-left:auto; color:#9ca3af; font-size:18px; line-height:1; }.method-option.active .method-arrow { color:#16a34a; transform:translateX(2px); }
+@media(max-width:520px){.method-picker{grid-template-columns:1fr}}
 </style>
 @endsection
 
@@ -270,8 +280,27 @@
                     @csrf
 
                     <div class="form-row">
+                        <label for="method">Choose payment method <span style="color:#dc2626;">*</span></label>
+                        <select id="method" name="method" class="method-select-hidden" required aria-label="Payment method">
+                            <option value="">Select a method</option>
+                            <option value="airtel_money" @selected(old('method') === 'airtel_money')>Airtel Money</option>
+                            <option value="mixx_by_yas" @selected(old('method') === 'mixx_by_yas')>Mixx by Yas</option>
+                            <option value="mpesa" @selected(old('method') === 'mpesa')>M-Pesa</option>
+                            <option value="halopesa" @selected(old('method') === 'halopesa')>HaloPesa</option>
+                            <option value="bank" @selected(old('method') === 'bank')>Bank payment</option>
+                        </select>
+                        <div class="method-picker">
+                            <button type="button" class="method-option" data-method="airtel_money"><span class="method-icon airtel"><img src="{{ asset('logo/airtel-money.png') }}" alt="Airtel Money"></span><span>Airtel Money</span><span class="method-arrow">→</span></button>
+                            <button type="button" class="method-option" data-method="mixx_by_yas"><span class="method-icon mixx"><img src="{{ asset('logo/Mixx_by_Yas.jpg') }}" alt="Mixx by Yas"></span><span>Mixx by Yas</span><span class="method-arrow">→</span></button>
+                            <button type="button" class="method-option" data-method="mpesa"><span class="method-icon mpesa"><img src="{{ asset('logo/mpesa.png') }}" alt="M-Pesa"></span><span>M-Pesa</span><span class="method-arrow">→</span></button>
+                            <button type="button" class="method-option" data-method="halopesa"><span class="method-icon halo"><img src="{{ asset('logo/Halopesa.png') }}" alt="HaloPesa"></span><span>HaloPesa</span><span class="method-arrow">→</span></button>
+                            <button type="button" class="method-option" data-method="bank" style="grid-column:1/-1"><span class="method-icon bank">▣</span><span>Bank card</span><span class="method-arrow">→</span></button>
+                        </div>
+                    </div>
+
+                    <div class="form-row" id="phoneRow">
                         <label for="phone">
-                            Phone Number <span style="color:#dc2626;">*</span>
+                            Mobile-money phone number <span style="color:#dc2626;">*</span>
                         </label>
                         <input
                             type="tel"
@@ -280,8 +309,29 @@
                             placeholder="e.g. 0712 345 678"
                             value="{{ old('phone', $user->phone) }}"
                             autocomplete="tel"
-                            required
                         >
+                    </div>
+
+                    <div id="bankFields" style="display:none;">
+                        <div class="form-row">
+                            <label for="cardholder_name">Name on card <span style="color:#dc2626;">*</span></label>
+                            <input type="text" id="cardholder_name" name="cardholder_name" value="{{ old('cardholder_name') }}" autocomplete="cc-name" maxlength="100" placeholder="As printed on the card">
+                        </div>
+                        <div class="form-row">
+                            <label for="card_number">Card number <span style="color:#dc2626;">*</span></label>
+                            <input type="text" id="card_number" name="card_number" value="{{ old('card_number') }}" autocomplete="cc-number" inputmode="numeric" maxlength="23" placeholder="1234 5678 9012 3456">
+                        </div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                            <div class="form-row">
+                                <label for="card_expiry">Expiry date <span style="color:#dc2626;">*</span></label>
+                                <input type="text" id="card_expiry" name="card_expiry" value="{{ old('card_expiry') }}" autocomplete="cc-exp" inputmode="numeric" maxlength="5" placeholder="MM/YY">
+                            </div>
+                            <div class="form-row">
+                                <label for="card_cvv">CVV <span style="color:#dc2626;">*</span></label>
+                                <input type="password" id="card_cvv" name="card_cvv" autocomplete="cc-csc" inputmode="numeric" maxlength="4" placeholder="123">
+                            </div>
+                        </div>
+                        <div style="font-size:12px;color:#6b7280;margin:-4px 0 16px;">Your card details are used only to authorize this payment and are not saved.</div>
                     </div>
 
                     <button type="submit" class="pay-btn" id="payBtn">
@@ -291,19 +341,6 @@
             </div>
         </div>
 
-        @if ($payment->trx_id)
-            <div style="text-align:center;margin-top:8px;">
-                <p style="font-size:13px;color:#6b7280;margin-bottom:10px;">
-                    Already paid? Verify the payment status:
-                </p>
-                <form method="POST" action="{{ route('payments.verify', $payment) }}">
-                    @csrf
-                    <button type="submit" class="btn-outline" style="font-size:13px;">
-                        Verify Payment Status
-                    </button>
-                </form>
-            </div>
-        @endif
     @endif
 
 </div>
@@ -311,10 +348,40 @@
 
 @section('scripts')
 <script>
+const method = document.getElementById('method');
+const phone = document.getElementById('phone');
+const phoneRow = document.getElementById('phoneRow');
+const bankFields = document.getElementById('bankFields');
+const bankInputs = bankFields?.querySelectorAll('input') || [];
+function updatePaymentFields() {
+    const isBank = method?.value === 'bank';
+    if (phoneRow) phoneRow.style.display = isBank ? 'none' : '';
+    if (phone) phone.required = !isBank;
+    if (bankFields) bankFields.style.display = isBank ? '' : 'none';
+    bankInputs.forEach(input => input.required = isBank);
+}
+method?.addEventListener('change', updatePaymentFields);
+document.querySelectorAll('.method-option').forEach(button => button.addEventListener('click', () => {
+    method.value = button.dataset.method;
+    document.querySelectorAll('.method-option').forEach(option => option.classList.toggle('active', option === button));
+    updatePaymentFields();
+}));
+if (method?.value) document.querySelector(`.method-option[data-method="${method.value}"]`)?.classList.add('active');
+updatePaymentFields();
+document.getElementById('card_number')?.addEventListener('input', event => {
+    event.target.value = event.target.value.replace(/\D/g, '').slice(0, 19).replace(/(.{4})/g, '$1 ').trim();
+});
+document.getElementById('card_expiry')?.addEventListener('input', event => {
+    const digits = event.target.value.replace(/\D/g, '').slice(0, 4);
+    event.target.value = digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
+});
+document.getElementById('card_cvv')?.addEventListener('input', event => {
+    event.target.value = event.target.value.replace(/\D/g, '').slice(0, 4);
+});
 document.getElementById('payForm')?.addEventListener('submit', function () {
     const btn = document.getElementById('payBtn');
     btn.disabled = true;
-    btn.textContent = 'Redirecting to payment…';
+    btn.textContent = method?.value === 'bank' ? 'Confirming demo bank payment…' : 'Connecting to BiasharaPay…';
 });
 </script>
 @endsection

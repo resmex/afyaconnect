@@ -10,13 +10,15 @@ class Wallet extends Model
     use HasFactory;
 
     protected $fillable = [
-        'patient_id',
+        'user_id',
         'balance',
         'currency',
     ];
 
-    public function patient()
+    public function user()
     {
-        return $this->belongsTo(User::class, 'patient_id');
+        return $this->belongsTo(User::class);
     }
+
+    public function transactions() { return $this->hasMany(WalletTransaction::class); }
 }

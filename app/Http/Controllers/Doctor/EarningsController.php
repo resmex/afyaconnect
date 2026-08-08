@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Doctor;
 
 use App\Http\Controllers\Controller;
 use App\Models\Appointment;
+use App\Models\Wallet;
 use Illuminate\Http\Request;
 
 class EarningsController extends Controller
@@ -58,6 +59,7 @@ class EarningsController extends Controller
             'pendingPayout' => $pendingPayout,
             'avgConsult' => $avgConsult,
             'dailyEarnings' => $dailyEarnings,
+            'walletBalance' => (float) Wallet::firstOrCreate(['user_id' => $user->id], ['balance' => 0, 'currency' => 'TZS'])->balance,
         ]);
     }
 }

@@ -18,8 +18,8 @@ class PrescriptionController extends Controller
     {
         $pharmacy = $this->pharmacy($request);
 
-        $prescriptions = MedicineRequest::with(['patient', 'medicine'])
-            ->whereNotNull('prescription_path')
+        $prescriptions = MedicineRequest::with(['patient', 'medicine', 'prescription.doctor.user', 'appointment'])
+            ->whereNotNull('prescription_id')
             ->when($pharmacy, fn ($q) => $q->where('pharmacy_id', $pharmacy->id))
             ->latest()
             ->paginate(20);
@@ -37,13 +37,16 @@ class PrescriptionController extends Controller
         $ref = strtoupper(trim($ref));
 
         // Look up by reference string first, then fall back to numeric id
-        $prescription = MedicineRequest::with(['patient', 'medicine', 'pharmacy'])
-            ->where('reference', $ref)
+        $pharmacy = $this->pharmacy($request);
+        abort_unless($pharmacy, 403);
+        $prescription = MedicineRequest::with(['patient', 'medicine', 'pharmacy', 'prescription.doctor.user', 'appointment.labBookings'])
+            ->where('pharmacy_id', $pharmacy->id)
+            ->where(function ($query) use ($ref) { $query->where('reference', $ref)
             ->orWhere(function ($q) use ($ref) {
                 if (is_numeric($ref)) {
                     $q->where('id', (int) $ref);
                 }
-            })
+            }); })
             ->first();
 
         if (! $prescription) {
@@ -61,12 +64,14 @@ class PrescriptionController extends Controller
     {
         $ref = strtoupper(trim($ref));
 
-        $prescription = MedicineRequest::where('reference', $ref)
-            ->orWhere(function ($q) use ($ref) {
+        $pharmacy = $this->pharmacy($request);
+        abort_unless($pharmacy, 403);
+        $prescription = MedicineRequest::where('pharmacy_id', $pharmacy->id)->where(function ($query) use ($ref) {
+            $query->where('reference', $ref)->orWhere(function ($q) use ($ref) {
                 if (is_numeric($ref)) {
                     $q->where('id', (int) $ref);
                 }
-            })
+            }); })
             ->first();
 
         if (! $prescription) {

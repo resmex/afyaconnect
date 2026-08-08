@@ -1,8 +1,7 @@
-﻿@extends('layouts.patient')
+@extends('layouts.patient')
 @section('title', 'Request Service — AfyaConnect')
 
 @section('extra-styles')
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
     #svc-providers-map { width:100%; height:220px; background:#f3f4f6; }
     .svc-provider-card { border-radius:10px; border:1px solid #e5e7eb; padding:12px; margin-bottom:8px; cursor:pointer; background:#fff; }
@@ -116,7 +115,7 @@
                 @error('service_longitude') <div class="error-msg">{{ $message }}</div> @enderror
             </div>
 
-            {{-- Nearby providers (Overpass, informational) --}}
+            {{-- Nearby providers from Google Places (informational) --}}
             <div style="margin-bottom:18px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
                     <p id="providers-heading" style="font-size:13.5px; font-weight:600; margin:0;">Nearby providers</p>
@@ -161,7 +160,7 @@
 @endsection
 
 @section('scripts')
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+@include('partials.google-maps')
 <script src="{{ asset('js/afya-directions.js') }}"></script>
 <script>
 // ── Existing helpers ──────────────────────────────────────────────────────────
@@ -192,24 +191,11 @@ if (navigator.geolocation) {
     });
 }
 
-// Overpass tag sets by service type
-const svcTags = {
-    nurse:                 { amenity: 'clinic|hospital',         healthcare: 'home_care|nurse|clinic|hospital' },
-    doctor:                { amenity: 'doctors|clinic|hospital', healthcare: 'doctor|clinic|hospital' },
-    therapist:             { amenity: 'clinic',                  healthcare: 'physiotherapist|therapy|clinic' },
-    physiotherapist:       { amenity: 'clinic',                  healthcare: 'physiotherapist|therapy|clinic' },
-    lab_sample_collection: { amenity: 'clinic|hospital',         healthcare: 'laboratory|sample_collection|clinic' },
-    medicine_delivery:     { amenity: 'pharmacy',                healthcare: 'pharmacy' },
-    emergency_support:     { amenity: 'hospital',                healthcare: 'hospital' },
-};
+const svcGoogleTypes = {medicine_delivery:'pharmacy',emergency_support:'hospital',lab_sample_collection:'medical_lab',doctor:'doctor',nurse:'hospital',therapist:'physiotherapist',physiotherapist:'physiotherapist'};
 
 function initProvidersMap(lat, lng) {
     if (!providersMap) {
         providersMap = L.map('svc-providers-map').setView([lat, lng], 13);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>',
-            maxZoom: 19,
-        }).addTo(providersMap);
         AfyaDirs.configure(providersMap, () => pageUserLat, () => pageUserLng);
     } else {
         providersMap.setView([lat, lng], 13);
@@ -244,22 +230,12 @@ async function refreshProviders() {
 }
 
 async function fetchOverpassProviders(lat, lng, type) {
-    const tags    = svcTags[type] || { amenity: 'clinic|hospital', healthcare: 'clinic|hospital' };
     const radiusM = 5000;
-    const query   = `[out:json][timeout:12];\n(\n  node["amenity"~"^(${tags.amenity})$"](around:${radiusM},${lat},${lng});\n  node["healthcare"~"^(${tags.healthcare})$"](around:${radiusM},${lat},${lng});\n);\nout body;`;
-    const url     = 'https://overpass-api.de/api/interpreter?data=' + encodeURIComponent(query);
-
     try {
-        const resp = await fetch(url);
-        const data = await resp.json();
-        return (data.elements || [])
-            .filter(e => e.tags?.name)
-            .map(e => ({
-                name:    e.tags.name,
-                address: buildAddr(e.tags),
-                phone:   e.tags.phone || e.tags['contact:phone'] || null,
-                lat: e.lat, lng: e.lon,
-                dist: haversineKm(lat, lng, e.lat, e.lon),
+        const places=await AfyaGoogleMaps.placeSearch(providersMap,{location:{lat,lng},radius:radiusM,type:svcGoogleTypes[type]||'hospital'});
+        return places.map(p => ({
+                name:p.name,address:p.vicinity||null,phone:null,lat:p.geometry.location.lat(),lng:p.geometry.location.lng(),
+                dist:haversineKm(lat,lng,p.geometry.location.lat(),p.geometry.location.lng()),
             }))
             .sort((a, b) => a.dist - b.dist)
             .slice(0, 8);
@@ -274,11 +250,11 @@ function renderProviders(providers, fromLat, fromLng) {
     const hint = document.getElementById('providers-hint');
 
     if (!providers.length) {
-        hint.textContent = 'No providers found within 5 km via OpenStreetMap. Your request will still be matched with the nearest available provider on AfyaConnect.';
+        hint.textContent = 'No providers found within 5 km via Google Places. Your request will still be matched with the nearest available provider on AfyaConnect.';
         return;
     }
 
-    hint.textContent = `${providers.length} provider${providers.length !== 1 ? 's' : ''} found nearby (from OpenStreetMap). Your request will be matched with the best available provider.`;
+    hint.textContent = `${providers.length} provider${providers.length !== 1 ? 's' : ''} found nearby (from Google Places). Your request will be matched with the best available provider.`;
 
     const bounds = [];
     providers.forEach(p => {

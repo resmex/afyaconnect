@@ -42,26 +42,17 @@
 <div class="card">
     <h3 style="font-size:1.05rem; font-weight:700; margin-bottom:6px;">Recent transactions</h3>
 
-    @php
-        // Demo data — swap with a real `payments`/`transactions` query later
-        $demoTx = $transactions ?? [
-            ['title' => 'Top-up',                   'sub' => '10 May · 09:14 · M-Pesa · #MPX12A', 'amount' => '+30,000', 'positive' => true,  'status' => 'success'],
-            ['title' => 'Pharmacy · Premier Care',   'sub' => '08 May · 18:02 · Wallet · #RX99B1', 'amount' => '-4,500',  'positive' => false, 'status' => 'success'],
-            ['title' => 'Dr. Neema Lyimo',           'sub' => '02 Apr · 10:00 · M-Pesa · #AP44C2', 'amount' => '-12,000', 'positive' => false, 'status' => 'success'],
-            ['title' => 'Top-up',                    'sub' => '28 Mar · 12:30 · M-Pesa · #MPX08D', 'amount' => '+10,000', 'positive' => true,  'status' => 'failed'],
-        ];
-    @endphp
-
-    @foreach ($demoTx as $tx)
+    @forelse ($transactions as $tx)
+        @php($positive = $tx->type === 'credit')
         <div class="list-row">
             <div style="display:flex; align-items:center; gap:14px;">
                 <div style="
                     width:38px; height:38px; border-radius:50%;
-                    background:{{ $tx['positive'] ? '#eafaf0' : '#eaf1ff' }};
+                    background:{{ $positive ? '#eafaf0' : '#eaf1ff' }};
                     display:flex; align-items:center; justify-content:center;
                 ">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="{{ $tx['positive'] ? '#18a258' : '#2563eb' }}" stroke-width="2" style="width:16px;height:16px;">
-                        @if ($tx['positive'])
+                    <svg viewBox="0 0 24 24" fill="none" stroke="{{ $positive ? '#18a258' : '#2563eb' }}" stroke-width="2" style="width:16px;height:16px;">
+                        @if ($positive)
                             <line x1="17" y1="7" x2="7" y2="17"/><polyline points="17 17 7 17 7 7"/>
                         @else
                             <line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/>
@@ -69,21 +60,21 @@
                     </svg>
                 </div>
                 <div>
-                    <div class="list-row-title">{{ $tx['title'] }}</div>
-                    <div class="list-row-sub">{{ $tx['sub'] }}</div>
+                    <div class="list-row-title">{{ $tx->description }}</div>
+                    <div class="list-row-sub">{{ $tx->created_at->format('d M · H:i') }} · {{ $tx->reference }}</div>
                 </div>
             </div>
 
             <div style="text-align:right;">
-                <div style="font-weight:700; font-size:14.5px; color:{{ $tx['positive'] ? '#18a258' : '#111827' }};">
-                    TSh {{ $tx['positive'] ? '+' : '-' }}{{ ltrim($tx['amount'], '+-') }}
+                <div style="font-weight:700; font-size:14.5px; color:{{ $positive ? '#18a258' : '#111827' }};">
+                    TSh {{ $positive ? '+' : '-' }}{{ number_format((float) $tx->amount) }}
                 </div>
-                <span class="badge {{ $tx['status'] === 'success' ? 'badge-green' : 'badge-red' }}" style="margin-top:4px;">
-                    {{ $tx['status'] }}
-                </span>
+                <span class="badge badge-green" style="margin-top:4px;">completed</span>
             </div>
         </div>
-    @endforeach
+    @empty
+        <div style="padding:22px 0;color:#6b7280;">No wallet transactions yet.</div>
+    @endforelse
 
 </div>
 

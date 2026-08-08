@@ -7,6 +7,7 @@ use App\Models\ProviderPayout;
 use App\Models\Review;
 use App\Models\ServiceRequest;
 use App\Models\User;
+use App\Models\Wallet;
 
 class EarningsService
 {
@@ -50,6 +51,7 @@ class EarningsService
             ->first();
 
         return [
+            'walletBalance' => (float) Wallet::firstOrCreate(['user_id' => $user->id], ['balance' => 0, 'currency' => 'TZS'])->balance,
             'thisWeek'      => (float) ($thisWeek ?? 0),
             'jobsDone'      => (int) $jobsDone,
             'rating'        => $avgRating ? round((float) $avgRating, 1) : null,

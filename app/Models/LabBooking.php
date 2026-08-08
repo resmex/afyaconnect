@@ -8,6 +8,8 @@ class LabBooking extends Model
 {
     protected $fillable = [
         'patient_id',
+        'appointment_id',
+        'ordered_by_doctor_id',
         'lab_id',
         'lab_test_id',
         'test_name',
@@ -18,6 +20,8 @@ class LabBooking extends Model
         'scheduled_at',
         'status',
         'result_file_path',
+        'result_summary',
+        'resulted_at',
         'notes',
         'price',
     ];
@@ -26,6 +30,7 @@ class LabBooking extends Model
         'collection_latitude'  => 'float',
         'collection_longitude' => 'float',
         'scheduled_at'         => 'datetime',
+        'resulted_at'           => 'datetime',
     ];
 
     public function patient()
@@ -42,6 +47,9 @@ class LabBooking extends Model
     {
         return $this->belongsTo(LabTest::class, 'lab_test_id');
     }
+
+    public function appointment() { return $this->belongsTo(Appointment::class); }
+    public function orderedByDoctor() { return $this->belongsTo(Doctor::class, 'ordered_by_doctor_id'); }
 
     public function payment()
     {

@@ -80,6 +80,7 @@
                         <span class="badge {{ $cls }}">{{ $b->status }}</span>
                     </td>
                     <td style="text-align:right; display:flex; gap:6px; justify-content:flex-end;">
+                        <a href="{{ route('lab.tests.show', $b) }}" class="btn-outline" style="padding:5px 10px;font-size:12px;">Open</a>
                         @if ($b->status === 'pending')
                             <form method="POST" action="{{ route('lab.bookings.accept', $b) }}">
                                 @csrf @method('PATCH')

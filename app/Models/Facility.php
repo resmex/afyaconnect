@@ -10,6 +10,7 @@ class Facility extends Model
     use HasFactory;
 
     protected $fillable = [
+        'admin_user_id',
         'name',
         'slug',
         'type',
@@ -42,6 +43,8 @@ class Facility extends Model
     {
         return $this->hasMany(Department::class);
     }
+
+    public function admin() { return $this->belongsTo(User::class, 'admin_user_id'); }
 
     public function services()
     {

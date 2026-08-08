@@ -49,3 +49,57 @@
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
 }
+
+/* Compact Laravel paginator: prevents unstyled SVG arrows from filling the page. */
+nav[role="navigation"][aria-label] {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    font-size: 12px;
+}
+
+nav[role="navigation"][aria-label] > div:first-child { display: none; }
+nav[role="navigation"][aria-label] > div:last-child {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+nav[role="navigation"][aria-label] a,
+nav[role="navigation"][aria-label] span {
+    box-sizing: border-box;
+}
+
+nav[role="navigation"][aria-label] a,
+nav[role="navigation"][aria-label] span[aria-hidden="true"],
+nav[role="navigation"][aria-label] span[aria-current="page"] > span {
+    min-width: 30px;
+    min-height: 30px;
+    padding: 5px 8px !important;
+}
+
+nav[role="navigation"][aria-label] svg {
+    display: block !important;
+    width: 16px !important;
+    height: 16px !important;
+    max-width: 16px !important;
+    max-height: 16px !important;
+    flex: 0 0 16px;
+}
+
+@media (max-width: 640px) {
+    nav[role="navigation"][aria-label] > div:first-child {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+    nav[role="navigation"][aria-label] > div:last-child { display: none; }
+    nav[role="navigation"][aria-label] > div:first-child a,
+    nav[role="navigation"][aria-label] > div:first-child span {
+        min-height: 32px;
+        padding: 6px 10px !important;
+        font-size: 12px;
+    }
+}

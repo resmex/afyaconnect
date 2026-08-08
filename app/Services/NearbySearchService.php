@@ -5,10 +5,22 @@ namespace App\Services;
 use App\Models\Facility;
 use App\Models\Lab;
 use App\Models\Pharmacy;
+use App\Services\Contracts\NearbyProviderInterface;
 use Illuminate\Support\Collection;
 
-class NearbySearchService
+class NearbySearchService implements NearbyProviderInterface
 {
+    // ── NearbyProviderInterface ─────────────────────────────────────────────────
+
+    /**
+     * Adapter entry point required by NearbyProviderInterface. Delegates to
+     * the existing nearby()/all() methods so current callers are unaffected.
+     */
+    public function search(float $lat, float $lng, float $radiusKm = 5.0, ?string $type = null): Collection
+    {
+        return $this->nearby($lat, $lng, $radiusKm, $type);
+    }
+
     // ── All (no location filter) ───────────────────────────────────────────────
 
     public function all(?string $type = null): Collection
@@ -191,6 +203,7 @@ class NearbySearchService
             'latitude'    => (float) $facility->latitude,
             'longitude'   => (float) $facility->longitude,
             'rating'      => $facility->rating,
+            'open_now'    => $this->isOpenNow($facility->opening_hours),
             'is_verified' => (bool) $facility->is_verified,
             'distance_km' => $distanceKm !== null ? round($distanceKm, 1) : null,
             'source'      => 'registered',
@@ -263,5 +276,31 @@ class NearbySearchService
               + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin($dLng / 2) ** 2;
 
         return $R * 2 * atan2(sqrt($a), sqrt(1 - $a));
+    }
+
+    private function isOpenNow(?array $hours): ?bool
+    {
+        if (!$hours) {
+            return null;
+        }
+
+        $today = strtolower(now()->format('D'));
+        $period = $hours[$today] ?? null;
+
+        if (!$period || !is_string($period)) {
+            return null;
+        }
+
+        if (in_array(strtolower(trim($period)), ['closed', 'off'], true)) {
+            return false;
+        }
+
+        if (!preg_match('/^(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})$/', $period, $matches)) {
+            return null;
+        }
+
+        $now = now()->format('H:i');
+
+        return $now >= $matches[1] && $now <= $matches[2];
     }
 }

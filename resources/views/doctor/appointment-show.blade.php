@@ -74,16 +74,58 @@
         @endif
 
         <div class="card">
-            <h3 style="font-size:1rem; font-weight:700; margin-bottom:14px;">Doctor notes</h3>
+            <h3 style="font-size:1rem; font-weight:700; margin-bottom:14px;">Clinical record</h3>
             <form method="POST" action="{{ route('doctor.appointments.notes', $appointment) }}">
                 @csrf
-                <textarea name="notes" rows="6" placeholder="Write your clinical notes here..." style="width:100%; border:1.5px solid #e5e7eb; border-radius:8px; padding:10px 12px; font-size:14px; font-family:inherit; resize:vertical; outline:none;">{{ old('notes', $appointment->notes) }}</textarea>
-                @error('notes') <div style="color:#dc2626; font-size:13px; margin-top:4px;">{{ $message }}</div> @enderror
-                <button type="submit" class="btn-primary" style="margin-top:12px;">Save notes</button>
+                <label>Clinical summary</label>
+                <textarea name="clinical_summary" rows="3" placeholder="Symptoms, observations and history...">{{ old('clinical_summary', $appointment->clinical_summary) }}</textarea>
+                <label style="margin-top:10px;">Diagnosis</label>
+                <textarea name="diagnosis" rows="2" placeholder="Working or confirmed diagnosis...">{{ old('diagnosis', $appointment->diagnosis) }}</textarea>
+                <label style="margin-top:10px;">Treatment plan</label>
+                <textarea name="treatment_plan" rows="3" placeholder="Treatment, monitoring and follow-up...">{{ old('treatment_plan', $appointment->treatment_plan) }}</textarea>
+                <button type="submit" class="btn-primary" style="margin-top:12px;">Save shared care record</button>
             </form>
         </div>
     </div>
 
 </div>
+
+<div class="split-layout" style="margin-top:20px;">
+    <div class="card">
+        <h3 style="margin-bottom:14px;">Send test to selected laboratory</h3>
+        <form method="POST" action="{{ route('doctor.appointments.lab-orders', $appointment) }}">
+            @csrf
+            <label>Registered laboratory</label>
+            <select name="lab_id" id="lab_id" required><option value="">Select laboratory</option>@foreach($labs as $lab)<option value="{{ $lab->id }}">{{ $lab->name }}</option>@endforeach</select>
+            <label style="margin-top:10px;">Test</label>
+            <select name="lab_test_id" id="lab_test_id" required><option value="">Select a laboratory first</option></select>
+            <label style="margin-top:10px;">Schedule</label><input type="datetime-local" name="scheduled_at" required>
+            <label style="margin-top:10px;">Order notes</label><textarea name="notes" rows="2"></textarea>
+            <button class="btn-primary" style="margin-top:12px;">Send lab order</button>
+        </form>
+    </div>
+    <div class="card">
+        <h3 style="margin-bottom:14px;">Issue prescription</h3>
+        <form method="POST" action="{{ route('doctor.scripts.store') }}">@csrf
+            <input type="hidden" name="patient_id" value="{{ $appointment->patient_id }}"><input type="hidden" name="appointment_id" value="{{ $appointment->id }}">
+            <label>Medicine</label><input name="medicine" required>
+            <label style="margin-top:10px;">Dosage</label><input name="dosage" required placeholder="e.g. 500 mg twice daily">
+            <label style="margin-top:10px;">Duration</label><input name="duration" required placeholder="e.g. 7 days">
+            <label style="margin-top:10px;">Instructions</label><textarea name="instructions" rows="2"></textarea>
+            <button class="btn-primary" style="margin-top:12px;">Sign prescription</button>
+        </form>
+    </div>
+</div>
+
+<div class="card" style="margin-top:20px;"><h3>Linked laboratory results</h3>
+@forelse($appointment->labBookings as $booking)
+<div class="list-row"><div><strong>{{ $booking->test_name }}</strong><div class="list-row-sub">{{ $booking->lab?->name }} · {{ ucfirst($booking->status) }}</div>@if($booking->result_summary)<p>{{ $booking->result_summary }}</p>@endif</div>@if($booking->result_file_path)<a class="btn-outline small" href="{{ route('clinical.lab-results.download', $booking) }}">Download result</a>@endif</div>
+@empty <p style="color:#6b7280;">No lab orders linked yet.</p> @endforelse
+</div>
+
+<script>
+const labTests = @json($labs->mapWithKeys(fn($lab) => [$lab->id => $lab->tests->map(fn($test) => ['id'=>$test->id,'name'=>$test->name]) ]));
+document.getElementById('lab_id').addEventListener('change', function(){const select=document.getElementById('lab_test_id');select.innerHTML='<option value="">Select test</option>';(labTests[this.value]||[]).forEach(t=>select.add(new Option(t.name,t.id)));});
+</script>
 
 @endsection

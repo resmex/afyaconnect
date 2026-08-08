@@ -118,10 +118,16 @@
 
         <h4 style="font-size:15.5px; font-weight:700; margin-bottom:12px;">{{ $qa['question'] }}</h4>
 
-        <div style="background:#eafaf0; border-radius:10px; padding:14px 16px; margin-bottom:12px;">
-            <div style="font-size:12.5px; color:#0d6b3e; font-weight:600; margin-bottom:4px;">{{ $qa['answerer'] }}</div>
-            <div style="font-size:14px; color:#1f2937;">{{ $qa['answer'] }}</div>
-        </div>
+        @if (($qa['status'] ?? 'answered') === 'answered')
+            <div style="background:#eafaf0; border-radius:10px; padding:14px 16px; margin-bottom:12px;">
+                <div style="font-size:12.5px; color:#0d6b3e; font-weight:600; margin-bottom:4px;">{{ $qa['answerer'] }}</div>
+                <div style="font-size:14px; color:#1f2937;">{{ $qa['answer'] }}</div>
+            </div>
+        @else
+            <div style="background:#fff7ed; border-radius:10px; padding:14px 16px; margin-bottom:12px; color:#9a3412; font-size:14px;">
+                Pending — waiting for a verified provider response.
+            </div>
+        @endif
 
         <div style="display:flex; gap:18px;">
             <button style="background:none; border:none; cursor:pointer; display:flex; align-items:center; gap:6px; font-size:13px; color:#6b7280;">

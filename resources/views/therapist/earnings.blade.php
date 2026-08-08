@@ -12,6 +12,10 @@
 
 <div class="stat-grid">
     <div class="stat-card">
+        <div class="stat-head"><span class="stat-label">AfyaConnect wallet</span></div>
+        <div class="stat-value">TSh {{ number_format($walletBalance) }}</div>
+    </div>
+    <div class="stat-card">
         <div class="stat-head"><span class="stat-label">This week</span></div>
         <div class="stat-value">TSh {{ number_format($thisWeek) }}</div>
     </div>
